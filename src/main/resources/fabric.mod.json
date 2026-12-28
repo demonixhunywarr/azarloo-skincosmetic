@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "skincosmetics",
+  "version": "${version}",
+  "name": "Skin Cosmetics",
+  "description": "Bandana, wings, shoulder pets and more, with a ukulib menu.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.skincosmetics.SkinCosmetics"
+    ],
+    "ukulib": [
+      "dev.skincosmetics.UkulibIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=1.21 <=1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "ukulib": ">=1.4.0"
+  }
+}
