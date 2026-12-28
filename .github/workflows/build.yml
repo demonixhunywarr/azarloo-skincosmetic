@@ -1,5 +1,7 @@
 name: Build mod
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,3 +16,13 @@ jobs:
         with:
           name: skincosmetics-jar
           path: build/libs/*.jar
+      - name: Save the jar to the jar branch
+        run: |
+          mkdir /tmp/jar
+          cp build/libs/*.jar /tmp/jar/
+          rm /tmp/jar/*-sources.jar
+          cd /tmp/jar
+          git init -q -b jar
+          git add .
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Built jar from ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" jar
