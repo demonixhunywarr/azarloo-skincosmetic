@@ -4,53 +4,53 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
 
 import java.util.Locale;
 
-public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation WHITE =
-            ResourceLocation.fromNamespaceAndPath(SkinCosmetics.ID, "textures/white.png");
+public class CosmeticLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private static final Identifier WHITE =
+            Identifier.fromNamespaceAndPath(SkinCosmetics.ID, "textures/white.png");
 
-    public CosmeticLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+    public CosmeticLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
-                       float limbSwing, float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state,
+                       float yRot, float xRot) {
         Config c = SkinCosmetics.CONFIG.getConfig();
+        Minecraft client = Minecraft.getInstance();
         // only your own character
-        if (!c.enabled || player != Minecraft.getInstance().player || player.isInvisible()) return;
+        if (!c.enabled || client.player == null || state.id != client.player.getId() || state.isInvisible) return;
 
-        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
-
-        if (c.bandana) draw("bandana", c.bandanaColor, c, pose, out, light, age);
-        if (c.headwear != Config.Headwear.NONE) draw(name(c.headwear), c.accessoryColor, c, pose, out, light, age);
-        if (c.glasses) draw("glasses", c.accessoryColor, c, pose, out, light, age);
+        float age = state.ageInTicks;
+        if (c.bandana) draw("bandana", c.bandanaColor, c, pose, collector, light, age);
+        if (c.headwear != Config.Headwear.NONE) draw(name(c.headwear), c.accessoryColor, c, pose, collector, light, age);
+        if (c.glasses) draw("glasses", c.accessoryColor, c, pose, collector, light, age);
         // wings are hidden while an elytra is worn
-        boolean elytra = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                .is(net.minecraft.world.item.Items.ELYTRA);
-        if (c.wings != Config.Wings.NONE && !elytra) draw(name(c.wings), c.wingColor, c, pose, out, light, age);
-        if (c.pet != Config.Pet.NONE) draw(name(c.pet), c.accessoryColor, c, pose, out, light, age);
-        if (c.scarf) draw("scarf", c.accessoryColor, c, pose, out, light, age);
-        if (c.backpack) draw("backpack", c.accessoryColor, c, pose, out, light, age);
-        if (c.sword) draw("sword", c.accessoryColor, c, pose, out, light, age);
-        if (c.tail) draw("tail", c.accessoryColor, c, pose, out, light, age);
+        boolean elytra = state.chestEquipment.is(Items.ELYTRA);
+        if (c.wings != Config.Wings.NONE && !elytra) draw(name(c.wings), c.wingColor, c, pose, collector, light, age);
+        if (c.pet != Config.Pet.NONE) draw(name(c.pet), c.accessoryColor, c, pose, collector, light, age);
+        if (c.scarf) draw("scarf", c.accessoryColor, c, pose, collector, light, age);
+        if (c.backpack) draw("backpack", c.accessoryColor, c, pose, collector, light, age);
+        if (c.sword) draw("sword", c.accessoryColor, c, pose, collector, light, age);
+        if (c.tail) draw("tail", c.accessoryColor, c, pose, collector, light, age);
     }
 
     private static String name(Enum<?> value) {
         return value.name().toLowerCase(Locale.ROOT);
     }
 
-    private void draw(String name, Config.Color color, Config c, PoseStack pose, VertexConsumer out, int light, float age) {
+    private void draw(String name, Config.Color color, Config c, PoseStack pose, SubmitNodeCollector collector, int light, float age) {
         Parts.Part part = Parts.get(name);
         if (part == null) return;
         boolean isWings = name.endsWith("_wings");
@@ -85,7 +85,9 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
                 case "dark" -> ((color.rgb & 0xFEFEFE) >> 1) + 0x101010;
                 default -> Integer.parseInt(box.color().substring(1), 16);
             };
-            cube(pose.last(), out, box, 0xFF000000 | rgb, light);
+            int argb = 0xFF000000 | rgb;
+            collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(WHITE),
+                    (last, out) -> cube(last, out, box, argb, light));
             pose.popPose();
         }
         pose.popPose();

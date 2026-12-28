@@ -1,4 +1,4 @@
-# Skin Cosmetics (Fabric, Minecraft 1.21 / 1.21.1)
+# Skin Cosmetics (Fabric, Minecraft 1.21.11)
 
 Status: not compiled or tested in game yet.
 
@@ -10,10 +10,10 @@ Status: not compiled or tested in game yet.
 4. Download `skincosmetics-jar` from the run page and unzip it.
 If uploading skips `.github`, choose Add file > Create new file, name it `.github/workflows/build.yml` and paste the file's text.
 
-**On your PC:** install JDK 21 and Gradle 8.11+, then run `gradle build` here. The jar is in `build/libs`.
+**On your PC:** install JDK 25 and Gradle 9.8+, then run `gradle build` here. The jar is in `build/libs`.
 
 ## Install
-Put these in your `mods` folder: the jar (not the `-sources` one), Fabric API, and ukulib for 1.21.1.
+Put these in your `mods` folder: the jar (not the `-sources` one), Fabric API, and ukulib for 1.21.11.
 
 ## Use
 Press **O** in game, or open the mod from ukulib's mod list.
